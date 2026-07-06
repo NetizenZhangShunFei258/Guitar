@@ -1,0 +1,23 @@
+idf_component_register(
+    SRCS
+        "main.c"
+        "hal/lcd_st7789.c"
+        "hal/i2s_mic.c"
+        "hal/mic_sim.c"
+        "core/fft_engine.c"
+        "core/tuner.c"
+        "app/lcd_ui.c"
+        "app/web_ui.c"
+    INCLUDE_DIRS
+        "."
+        "hal"
+        "core"
+        "app"
+    REQUIRES
+        esp_lcd
+        esp_wifi
+        esp_netif
+        nvs_flash
+        driver
+        spi_flash
+)
