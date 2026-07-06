@@ -15,7 +15,7 @@
 #define PIN_LCD_CS  GPIO_NUM_13
 #define PIN_LCD_BLK GPIO_NUM_14
 
-#define LCD_HOST    SPI2_HOST
+#define LCD_HOST    SPI3_HOST
 #define LCD_PCLK_HZ (20 * 1000 * 1000)
 
 static const char *TAG = "LCD";

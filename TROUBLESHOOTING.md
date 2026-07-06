@@ -272,6 +272,28 @@ WiFi 信标和 FFT 运算不再相互阻塞。
 | 用真实数据测试，不要只靠模拟 | 模拟器跑通的代码，上真硬件后可能存在 I2S 时序、槽宽、ws_width 等问题 |
 | 打印中间值（raw 样本、RMS、置信度） | 看不到数据就没法定位，串口日志是嵌入式最重要的调试工具 |
 
-## 小结
+---
 
-AI 是很好的副驾驶，但**方向盘必须在自己手里**。你这次在 WS 极性问题上坚持查资料 + 万用表实测 + 质疑 AI 的结论——这本身就是正确使用 AI 的方式，也是面试中提这一点的最佳素材。
+## 15. SPI 刷屏失败 + TG1WDT 复位：SPI 与 I2S 的 GDMA 冲突
+
+**现象**：I2S 麦克风启动前 SPI 正常（splash 画面能显示），I2S 启动后 `lcd_st7789_flush()` 报错：
+
+```
+E (7021) lcd_panel.io.spi: panel_io_spi_tx_color(387): spi transmit (queue) color failed
+```
+
+多次 SPI 失败后，Core 1 上的任务长时间无法完成，TG1 硬件看门狗超时复位：
+
+```
+rst:0x8 (TG1WDT_SYS_RST)
+W (41) boot.esp32s3: PRO CPU has been reset by WDT.
+W (46) boot.esp32s3: APP CPU has been reset by WDT.
+```
+
+**根因**：ESP32-S3 只有一个 GDMA 控制器，SPI 和 I2S 都走 GDMA。`SPI_DMA_CH_AUTO` 让驱动自动分配 DMA 通道，I2S 启动后独占 GDMA，SPI 端分配的通道要么被抢要么冲突，DMA 传输永远无法完成，SPI transaction queue 积压。
+
+**解决办法**：`lcd_st7789.c` 中把 `SPI_DMA_CH_AUTO` 改为 `SPI_DMA_DISABLED`。关闭 SPI 的 DMA 后改用 CPU 轮询搬运数据（115KB ≈ 46ms @ 20MHz）。LCD 每秒只刷一次，阻塞时间可接受，且 I2S 单独独占 GDMA，互不干扰。
+
+---
+
+
