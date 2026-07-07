@@ -1,12 +1,12 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_log.h"
-#include "hal/lcd_st7789.h"//屏幕驱动
-#include "app/lcd_ui.h"//屏幕画图
-#include "app/web_ui.h"//Wifi网页
-#include "hal/i2s_mic.h"//麦克风驱动
-#include "core/fft_engine.h"//FFT算法
-#include "core/tuner.h"//调音逻辑
+#include "hal/lcd_st7789.h"
+#include "app/lcd_ui.h"
+#include "app/web_ui.h"
+#include "hal/i2s_mic.h"
+#include "core/fft_engine.h"
+#include "core/tuner.h"
 #include <string.h>
 #include <math.h>
 
@@ -19,12 +19,13 @@ static void audio_callback(const int16_t *pcm, size_t len, void *ctx)
 {
     (void)ctx;
 
-    float rms = fft_engine_get_rms(pcm, len);//归一化，求平方和，开方取平均值
+    float rms = fft_engine_get_rms(pcm, len);
 
     fft_result_t fft;
     memset(&fft, 0, sizeof(fft));
     fft_engine_process(pcm, len, &fft);
 
+    /* 在6根弦的标准频率附近注入微弱的参考标记，方便视觉确认弦线位置 */
     const float bin_res = 16000.0f / 16384.0f;
     for (int s = 0; s < 6; s++) {
         int bin = (int)(s_string_freqs[s] / bin_res + 0.5f);
@@ -64,7 +65,7 @@ static void audio_callback(const int16_t *pcm, size_t len, void *ctx)
 
 void app_main(void)
 {
-    ESP_LOGI(TAG, "Guitar Tuner starting");//串口打印调音器启动
+    ESP_LOGI(TAG, "Guitar Tuner starting");
 
     esp_err_t ret = lcd_st7789_init();
     if (ret != ESP_OK) {
