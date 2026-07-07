@@ -17,6 +17,14 @@
 
 #define LCD_HOST    SPI3_HOST
 #define LCD_PCLK_HZ (20 * 1000 * 1000)
+//SPI时序  时序规则（Mode 3）：
+
+// 1. 空闲时：CS 高，SCK 高，MOSI 任意
+// 2. 开始：CS 拉低，选中从机
+//3. 传数据：每个 SCK 周期传 1 位——
+//    - 主机在 SCK 下降沿把下一位放到 MOSI 上
+//    - 从机在 SCK 上升沿把 MOSI 上的值读走
+//  4. 结束：传完 8 位，CS 拉高
 
 static const char *TAG = "LCD";
 

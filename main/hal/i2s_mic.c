@@ -119,8 +119,6 @@ esp_err_t i2s_mic_init(uint32_t sample_rate, size_t buf_len)
 
     i2s_std_config_t std_cfg = {
         .clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(sample_rate),
-//计算I2S内部分频系数，输入16000，算出SCK频率=16000*2（左右）*32（每个声道的位数）=1.024MHz
-//把ESP32内部160MHz时钟源分频得1.024MHz
         .slot_cfg = slot_cfg,
         .gpio_cfg = {
             .mclk = I2S_GPIO_UNUSED,//主时钟，输出音频时会用到

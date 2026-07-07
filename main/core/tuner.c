@@ -13,7 +13,7 @@ static const char *s_names[] = {
 
 void tuner_init(void) {}
 
-void tuner_process(float measured, tuner_result_t *out)
+void tuner_process(float measured, tuner_result_t *out)//遍历6根弦，找频率最接近的
 {
     int best = 0;
     float best_dist = fabsf(measured - s_freqs[0]);

@@ -112,7 +112,7 @@ static int hps_find_peak(const float *mag, int n_bins)//hps:谐波积谱，把�
         s_hps[i] = prod;
     }
 
-    int start = (int)(50.0f * s_n / s_fs);
+    int start = (int)(70.0f * s_n / s_fs);  // 70Hz起，避开50Hz工频干扰
     if (start < 1) start = 1;
     //start=50.f*16384*16000=51，将频率低于51Hz的信号判定为噪声
 
